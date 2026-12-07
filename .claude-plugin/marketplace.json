@@ -1,0 +1,23 @@
+{
+  "name": "jagmeet-skills",
+  "owner": {
+    "name": "Jagmeet Singh"
+  },
+  "metadata": {
+    "description": "Skills for coding agents."
+  },
+  "plugins": [
+    {
+      "name": "security-check",
+      "description": "Review pending code changes for exploitable security vulnerabilities, with few false positives.",
+      "source": "./plugins/security-check",
+      "category": "development"
+    },
+    {
+      "name": "cache-keepalive",
+      "description": "Keep an idle Claude Code session's prompt cache warm, so coming back to it does not rebuild the cache.",
+      "source": "./plugins/cache-keepalive",
+      "category": "productivity"
+    }
+  ]
+}

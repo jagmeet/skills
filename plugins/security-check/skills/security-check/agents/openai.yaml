@@ -1,0 +1,5 @@
+interface:
+  display_name: "Security Check"
+  short_description: "Find exploitable vulnerabilities in pending changes, with few false positives"
+policy:
+  allow_implicit_invocation: true

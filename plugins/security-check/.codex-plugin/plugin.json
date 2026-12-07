@@ -1,0 +1,21 @@
+{
+  "name": "security-check",
+  "version": "1.0.0",
+  "description": "Review pending code changes for exploitable security vulnerabilities, with few false positives.",
+  "author": {
+    "name": "Jagmeet Singh"
+  },
+  "homepage": "https://github.com/jagmeet/skills",
+  "repository": "https://github.com/jagmeet/skills",
+  "license": "MIT",
+  "keywords": ["security", "code-review"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Security Check",
+    "shortDescription": "Find exploitable vulnerabilities in pending changes",
+    "developerName": "Jagmeet Singh",
+    "category": "Developer Tools",
+    "capabilities": ["Read"],
+    "defaultPrompt": ["Run a security check on my pending changes."]
+  }
+}
