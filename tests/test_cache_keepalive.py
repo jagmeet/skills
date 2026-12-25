@@ -33,12 +33,12 @@ class KeepAliveTests(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def write_transcript(self, refreshed_ago, ttl="1h"):
+    def write_transcript(self, refreshed_ago, ttl="1h", separators=(",", ":")):
         ts = stamp(time.time() - refreshed_ago)
         self.transcript.write_text("\n".join([
             line({"type": "user", "timestamp": ts}),
-            line({"type": "api-request", "querySource": "repl_main_thread", "timestamp": ts,
-                  "system": [{"cache_control": {"type": "ephemeral", "ttl": ttl}}]}),
+            json.dumps({"type": "api-request", "querySource": "repl_main_thread", "timestamp": ts,
+                        "system": [{"cache_control": {"type": "ephemeral", "ttl": ttl}}]}, separators=separators),
         ]) + "\n")
 
     def run_cmd(self, *args, hook_input=None):
@@ -92,12 +92,40 @@ class KeepAliveTests(unittest.TestCase):
         out = self.stop()
         self.assertEqual(out.returncode, 2)
 
+    def test_one_hour_cache_with_json_whitespace_is_detected(self):
+        self.arm()
+        self.write_transcript(refreshed_ago=3400, separators=(", ", ": "))
+        out = self.stop()
+        self.assertEqual(out.returncode, 2, out.stderr)
+
+    def test_cache_control_without_explicit_ttl_uses_short_duration(self):
+        self.arm()
+        ts = stamp(time.time() - 250)
+        event = {"type": "api-request", "querySource": "repl_main_thread", "timestamp": ts,
+                 "system": [{"cache_control": {"type": "ephemeral"}}]}
+        self.transcript.write_text(line(event) + "\n")
+        out = self.stop()
+        self.assertEqual(out.returncode, 2, out.stderr)
+
     def test_expired_cache_gets_no_ping(self):
         self.arm()
         self.write_transcript(refreshed_ago=4000)
         out = self.stop()
         self.assertEqual(out.returncode, 0)
         self.assertEqual(out.stderr, "")
+
+    def test_user_prompt_preserves_deadline_and_expired_waiter_stops_before_due(self):
+        past = time.time() - 10
+        self.arm("--until", stamp(past).replace("Z", "+00:00"))
+        self.set_state(idle_pings=2)
+        self.run_cmd("hook-prompt", hook_input={"session_id": SESSION, "prompt": "continue"})
+        self.assertAlmostEqual(self.state()["until"], past, places=4)
+        self.assertEqual(self.state()["idle_pings"], 0)
+        self.write_transcript(refreshed_ago=10)
+        result = self.stop()
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(result.stderr, "")
+        self.assertFalse(self.state_file().exists())
 
     def test_ping_cap_disarms_the_session(self):
         self.arm("--max-pings", "2")

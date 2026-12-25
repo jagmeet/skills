@@ -1,6 +1,6 @@
 ---
 name: cache-keepalive
-description: Keep this Claude Code session's prompt cache warm while it sits idle, with a light ping/pong just before the cache expires. Use to arm, disarm or check keep-alive ("keep the cache alive", "keep this session warm until 18:00").
+description: Keep this Claude Code session's prompt cache warm while idle. Use to arm, disarm or check keep-alive.
 ---
 
 # Cache keep-alive
@@ -17,14 +17,17 @@ The script is `scripts/keepalive.py` next to this file. Run it with `python3`.
 ## Arm
 
 ```sh
-python3 <skill-dir>/scripts/keepalive.py arm [--until HH:MM] [--max-pings N] [--first-ping-in MIN]
+python3 <skill-dir>/scripts/keepalive.py arm [--until HH:MM|ISO] [--max-pings N] [--first-ping-in MIN]
 ```
 
-Map the user's words to flags: "until 6pm" → `--until 18:00`; "for the next 3
-hours" → `--max-pings 3` on a 1-hour cache; "first ping in 20 min" →
+Map the user's words to flags: "until 6pm" → `--until 18:00`; for a stated
+duration, compute its absolute local deadline and pass that as an ISO timestamp
+to `--until`; "first ping in 20 min" →
 `--first-ping-in 20`. The default `--max-pings 6` counts idle pings in a row,
-and any user prompt resets it, so a forgotten session stops on its own. Show the
-user the printed status; the waiter starts when your turn ends.
+and any user prompt resets it. It limits consecutive idle pings, not elapsed
+time. For a requested hold longer than the cap covers, size the cap to cover the
+observed ping interval and retain the absolute deadline. Show the user the printed
+status; the waiter starts when your turn ends.
 
 Cost, for the user: each ping re-reads the whole context at the cache-read rate
 (about 0.1x the input price), while rebuilding an expired 1-hour cache costs
@@ -53,4 +56,5 @@ any extra output is waste.
 - It is meant for interactive sessions. In a headless `claude -p` run, an armed
   session keeps the process open until the waiter ends.
 - When the cache lifetime is unknown it assumes 5 minutes, so a ping comes early,
-  never late. Override with `--ttl SEC`.
+  never late. Override with `--ttl SEC`. Cache-control settings are read from the
+  parsed transcript, so JSON whitespace does not change the detected lifetime.

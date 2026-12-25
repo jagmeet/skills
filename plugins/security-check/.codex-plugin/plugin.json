@@ -1,6 +1,6 @@
 {
   "name": "security-check",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Review pending code changes for exploitable security vulnerabilities, with few false positives.",
   "author": {
     "name": "Jagmeet Singh"
