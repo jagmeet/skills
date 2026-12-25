@@ -58,4 +58,3 @@ Run `disarm` or `status`. Disarm when the work it was armed for is finished.
 - If the limit hits before the checkpoint is done, Claude Code itself waits and
   continues after the reset. Subagents running at that moment fail.
 - Closing the session ends the guard. The resume note lets a new session continue.
-- Cache keep-alive can stay armed through the pause.

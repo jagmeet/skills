@@ -1,6 +1,6 @@
 {
   "name": "usage-limit-guard",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Save work before Claude Code's 5-hour usage limit is reached, then resume it after the limit resets.",
   "author": {
     "name": "Jagmeet Singh"
