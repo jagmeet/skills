@@ -18,6 +18,12 @@
       "description": "Keep an idle Claude Code session's prompt cache warm, so coming back to it does not rebuild the cache.",
       "source": "./plugins/cache-keepalive",
       "category": "productivity"
+    },
+    {
+      "name": "usage-limit-guard",
+      "description": "Save work before Claude Code's 5-hour usage limit is reached, then resume it after the limit resets.",
+      "source": "./plugins/usage-limit-guard",
+      "category": "productivity"
     }
   ]
 }

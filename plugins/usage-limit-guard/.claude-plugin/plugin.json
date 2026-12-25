@@ -1,0 +1,12 @@
+{
+  "name": "usage-limit-guard",
+  "version": "1.0.0",
+  "description": "Save work before Claude Code's 5-hour usage limit is reached, then resume it after the limit resets.",
+  "author": {
+    "name": "Jagmeet Singh"
+  },
+  "homepage": "https://github.com/jagmeet/skills",
+  "repository": "https://github.com/jagmeet/skills",
+  "license": "MIT",
+  "keywords": ["usage-limit", "checkpoint"]
+}

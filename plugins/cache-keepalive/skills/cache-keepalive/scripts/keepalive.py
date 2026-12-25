@@ -77,6 +77,25 @@ def parse_ts(s: str) -> float:
     return datetime.fromisoformat(s.replace("Z", "+00:00")).timestamp()
 
 
+def cache_control_ttl(value) -> tuple[bool, int | None]:
+    """Find a cache_control object and its TTL in a decoded transcript event."""
+    if isinstance(value, dict):
+        control = value.get("cache_control")
+        if isinstance(control, dict):
+            ttl = control.get("ttl")
+            return True, 3600 if ttl == "1h" else 300 if ttl in (None, "5m") else None
+        for child in value.values():
+            found, ttl = cache_control_ttl(child)
+            if found:
+                return found, ttl
+    elif isinstance(value, list):
+        for child in value:
+            found, ttl = cache_control_ttl(child)
+            if found:
+                return found, ttl
+    return False, None
+
+
 # ---------- transcript ----------
 
 def find_transcript(sid: str) -> Path | None:
@@ -116,10 +135,9 @@ def cache_info(transcript: Path) -> tuple[float | None, int | None]:
             if req_ts is None and e.get("timestamp"):
                 req_ts = parse_ts(e["timestamp"])
             if ttl is None:
-                if '"ttl":"1h"' in line:
-                    ttl = 3600
-                elif '"cache_control"' in line:
-                    ttl = 300
+                found, detected_ttl = cache_control_ttl(e)
+                if found and detected_ttl is not None:
+                    ttl = detected_ttl
         elif typ == "assistant" and not e.get("isSidechain"):
             if last_asst_ts is None and e.get("timestamp"):
                 last_asst_ts = parse_ts(e["timestamp"])
@@ -318,15 +336,16 @@ def cmd_hook_stop(_args) -> int:
             log(sid, f"cache refreshed at {iso(p['refresh'])}; re-armed for {iso(p['due'])}")
         last_due = p["due"]
         now = time.time()
-        if now < p["due"]:
-            time.sleep(min(POLL_SEC, p["due"] - now))
-            continue
-        if now >= p["expires"]:
-            log(sid, "cache already expired (machine asleep?); no ping")
-            return 0
         if st.get("until") and now >= st["until"]:
             log(sid, "past --until; disarming")
             state_path(sid).unlink(missing_ok=True)
+            return 0
+        if now < p["due"]:
+            wake_at = min(p["due"], st["until"]) if st.get("until") else p["due"]
+            time.sleep(min(POLL_SEC, wake_at - now))
+            continue
+        if now >= p["expires"]:
+            log(sid, "cache already expired (machine asleep?); no ping")
             return 0
         if st.get("idle_pings", 0) >= st.get("max_pings", DEFAULT_MAX_PINGS):
             log(sid, f"{st['idle_pings']} idle pings reached the cap; disarming")

@@ -1,6 +1,6 @@
 ---
 name: security-check
-description: Review pending code changes for exploitable security vulnerabilities, with few false positives. Use for "security review", "security check", "is this change safe", or before merging auth, input handling, file, network, agent-tool or dependency changes.
+description: Review pending changes for exploitable vulnerabilities. Use for security reviews and before merging auth, input, file, network, agent-tool or dependency changes.
 ---
 
 # Security check
@@ -9,7 +9,9 @@ Find vulnerabilities that the pending change introduces and that an attacker cou
 
 ## 1. Freeze the scope
 
-Run `python3 <this-skill>/scripts/scope.py` from the repository. By default it prints every pending change since the merge base with `origin/HEAD` (or `main`): commits, staged, unstaged and untracked files, with dependency manifests and CI files marked. Pass `--base REF`, `--committed-only` or `--staged-only` when the user names a narrower scope. Review exactly that output. If it shows nothing, say so and stop.
+Run `python3 <this-skill>/scripts/scope.py --names-only` from the repository first. This lists changed paths without printing file contents. By default it omits credential/private paths, symlinks and untracked files that do not look like source, configuration, tests, fixtures or project documentation. Review the names, then save the chosen paths as a NUL-delimited file and pass `--paths-from FILE` to print the frozen review input. Every selected path must still be pending. The helper bounds diffs and untracked reads and reports omissions. Its automatic redaction is partial. Inspect for sensitive content before sharing results. Recheck the selected revision and file hashes before acceptance. Never review a partial file as if it were complete.
+
+By default, the helper includes commits since the merge base with `origin/HEAD` (or `main`), staged changes, unstaged changes and eligible new files. Pass `--base REF`, `--committed-only` or `--staged-only` for the requested range. If the selected list is empty, report that and stop. A reviewer who discovers relevant omitted files should include them explicitly after inspecting the names.
 
 ## 2. Learn the security model
 
@@ -31,7 +33,7 @@ Look at every changed file for these, in order of how often they matter:
 
 ## 4. Try to refute each candidate
 
-Give each candidate its own fresh pass whose job is to prove it wrong. If you can start subagents, run one per candidate in parallel and give it only the candidate, the relevant code and these rules, not your reasoning. Otherwise, take each candidate separately, re-read the code it cites, and argue against it before deciding.
+Refute candidates in small batches. For a short list, one reviewer can check several candidates, but each gets a separate pass that tries to prove it wrong. Split large or unrelated groups into bounded batches. Give reviewers only the candidate, relevant code and these rules, not your reasoning. Without an independent reviewer, re-read the cited code and argue against each candidate separately before deciding.
 
 Drop a candidate when:
 

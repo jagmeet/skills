@@ -1,6 +1,6 @@
 {
   "name": "cache-keepalive",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Keep an idle Claude Code session's prompt cache warm, so coming back to it does not rebuild the cache.",
   "author": {
     "name": "Jagmeet Singh"
